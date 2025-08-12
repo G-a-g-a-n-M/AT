@@ -4,16 +4,401 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>📚 Attendance Tracker</title>
-  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* === Page basics === */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #4d6ef5, #6a9dfc, #3a5edb);
+      margin: 0;
+      padding: 20px;
+      color: #f0f4ff;
+      letter-spacing: 0.02em;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      max-width: 520px;
+      width: 100%;
+      margin: auto;
+    }
+
+    /* Top greeting/date */
+    .container h2 {
+      margin: 0 0 8px 0;
+      font-size: 1.9rem;
+      color: #e1e9ff;
+      text-shadow: 1px 1px 3px #2641a4;
+    }
+
+    .container p {
+      margin: 0 0 16px 0;
+      font-weight: 600;
+      color: #c7d2ffcc;
+      font-size: 1.1rem;
+    }
+
+    /* Marquee */
+    .marquee-wrap {
+      width: 100%;
+      overflow: hidden;
+      box-sizing: border-box;
+      margin-bottom: 16px;
+      border-radius: 10px;
+      background: #ffcc00aa;
+      padding: 6px 12px;
+      box-shadow: 0 2px 6px #a66d00cc;
+    }
+    .marquee {
+      display: inline-block;
+      white-space: nowrap;
+      animation: scroll-left 12s linear infinite;
+    }
+    .marquee span {
+      color: #3a2a00;
+      font-weight: 700;
+      font-size: 1.15rem;
+      user-select: none;
+    }
+
+    @keyframes scroll-left {
+      0%   { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+
+    /* Card styles */
+    .card {
+      background: linear-gradient(145deg, #ffffff, #dfe7ff);
+      box-shadow: 4px 4px 12px #b8c1ffaa, -4px -4px 12px #ffffffbb;
+      color: #1a1a1a;
+      padding: 20px 25px;
+      border-radius: 15px;
+      margin-bottom: 20px;
+      transition: box-shadow 0.3s ease;
+    }
+    .card:hover {
+      box-shadow: 6px 6px 18px #8199ffdd, -6px -6px 18px #ffffffdd;
+    }
+
+    /* Overview card */
+    .overview-card h3 {
+      font-size: 1.6rem;
+      margin-bottom: 12px;
+      text-shadow: 1px 1px 2px #7190ff;
+    }
+
+    /* Flex rows */
+    .flex {
+      display: flex;
+      justify-content: space-between;
+      margin: 6px 0;
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: #344370;
+    }
+
+    /* Separator line */
+    hr {
+      border: none;
+      border-top: 1.5px solid #c7d2ffcc;
+      margin: 14px 0;
+    }
+
+    /* Month buttons */
+    .month-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+      justify-content: center;
+    }
+    .month-btn {
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      color: white;
+      min-width: 52px;
+      font-size: 1rem;
+      background: linear-gradient(135deg, #6c757d, #515c6a);
+      box-shadow: 2px 2px 6px #444d61aa;
+      transition: background 0.3s ease, transform 0.15s ease;
+      user-select: none;
+    }
+    .month-btn:hover {
+      background: linear-gradient(135deg, #829dff, #4c61ff);
+      transform: translateY(-3px);
+      box-shadow: 3px 6px 15px #2a3fbbcc;
+    }
+    .month-btn.green {
+      background: linear-gradient(135deg, #3b8e3b, #34a853);
+      box-shadow: 2px 2px 10px #2d7a2dcc;
+    }
+    .month-btn.orange {
+      background: linear-gradient(135deg, #d17c15, #ff9800);
+      box-shadow: 2px 2px 10px #b36b11cc;
+    }
+    .month-btn.red {
+      background: linear-gradient(135deg, #bf2a2a, #ea4335);
+      box-shadow: 2px 2px 10px #a52626cc;
+    }
+    .month-btn.empty {
+      background: linear-gradient(135deg, #a3b1d6, #9aa7d9);
+      color: rgba(255,255,255,0.9);
+      box-shadow: 1px 1px 6px #7787bfbb;
+    }
+
+    /* Subjects container */
+    #subjectsContainer .subject {
+      margin-bottom: 16px;
+      border-radius: 16px;
+      color: #1a1a1a;
+      background: linear-gradient(145deg, #ffffff, #dfe7ff);
+      box-shadow: 4px 6px 18px rgba(98, 114, 255, 0.8);
+      font-weight: 600;
+      font-size: 1.15rem;
+      position: relative;
+      padding: 22px 28px;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    #subjectsContainer .subject:hover {
+      box-shadow: 6px 8px 24px rgba(81, 119, 255, 0.85);
+      transform: translateY(-4px);
+    }
+
+    /* Subject titles inside cards */
+    #subjectsContainer .subject h3 {
+      margin: 0 0 14px 0;
+      font-size: 1.4rem;
+      color: #1a1a1a;
+      text-shadow: none;
+      cursor: pointer;
+      user-select: none;
+    }
+    #subjectsContainer .subject h3:hover {
+      color: #4285f4;
+      text-decoration: underline;
+    }
+
+    /* Date input inside subject */
+    #subjectsContainer .subject input[type="date"] {
+      padding: 6px 12px;
+      border-radius: 12px;
+      border: 1.5px solid #a1b0ff;
+      font-size: 1rem;
+      margin-bottom: 12px;
+      outline: none;
+      box-shadow: inset 2px 2px 6px #b0c1ffcc;
+      cursor: pointer;
+      color: #1f2d83;
+      font-weight: 600;
+      background: white;
+      transition: border-color 0.3s ease;
+    }
+    #subjectsContainer .subject input[type="date"]:focus {
+      border-color: #4285f4;
+      box-shadow: 0 0 8px #4285f4aa inset;
+    }
+
+    /* Buttons */
+    button {
+      border: none;
+      padding: 10px 14px;
+      margin: 8px 6px 0 0;
+      border-radius: 14px;
+      cursor: pointer;
+      color: white;
+      font-weight: 700;
+      font-size: 1rem;
+      user-select: none;
+      transition: transform 0.15s ease, box-shadow 0.25s ease;
+    }
+    button:hover {
+      transform: scale(1.08);
+      box-shadow: 0 4px 12px #5177ffbb;
+    }
+    .attend-btn {
+      background: linear-gradient(135deg, #34a853, #2d8a3a);
+      box-shadow: 0 3px 12px #2b6d2bcc;
+    }
+    .miss-btn {
+      background: linear-gradient(135deg, #ea4335, #bf2a2a);
+      box-shadow: 0 3px 12px #b72d2dcc;
+    }
+    .remove-btn {
+      background: linear-gradient(135deg, #ff9800, #b36702);
+      color: white;
+      padding: 6px 10px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px #b36a0acc;
+    }
+    .remove-btn:hover {
+      box-shadow: 0 3px 14px #d18e1ccc;
+      transform: scale(1.1);
+    }
+
+    /* Export/Import buttons */
+    .data-controls {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      justify-content: center;
+    }
+    .export-btn, .import-btn {
+      background: linear-gradient(135deg, #6c5ce7, #5a4fcf);
+      box-shadow: 0 3px 12px #4a40b8cc;
+      font-size: 0.9rem;
+      padding: 8px 12px;
+    }
+    .import-btn {
+      background: linear-gradient(135deg, #00b894, #00a085);
+      box-shadow: 0 3px 12px #008f72cc;
+    }
+
+    /* Hidden file input */
+    #importFile {
+      display: none;
+    }
+
+    /* Storage status */
+    .storage-status {
+      text-align: center;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+      padding: 6px 12px;
+      border-radius: 8px;
+      margin-top: 8px;
+    }
+    .storage-enabled {
+      background: #00b894aa;
+      color: white;
+    }
+    .storage-disabled {
+      background: #ff6b6baa;
+      color: white;
+    }
+
+    /* Modal styles */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 9999;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      overflow-y: auto;
+      background-color: rgba(33, 41, 61, 0.85);
+      backdrop-filter: blur(6px);
+    }
+
+    .modal-content {
+      background: linear-gradient(135deg, #e1e5ff, #a2b1ff);
+      margin: 8% auto 14% auto;
+      padding: 24px 28px 28px 28px;
+      border-radius: 18px;
+      width: 90%;
+      max-width: 520px;
+      box-shadow: 0 8px 24px #2d3f80cc;
+      color: #1a1a1a;
+      position: relative;
+      font-weight: 600;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      border-bottom: 1.5px solid #7189ffcc;
+      padding-bottom: 8px;
+    }
+
+    .close-btn {
+      font-size: 26px;
+      font-weight: 900;
+      cursor: pointer;
+      color: #344370;
+      transition: color 0.3s ease;
+      user-select: none;
+    }
+    .close-btn:hover {
+      color: #1a2d7a;
+    }
+
+    /* modal history rows */
+    #modalBody .entry {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid #aec1ffcc;
+      padding: 10px 0;
+      font-size: 1.05rem;
+      color: #2c387e;
+      font-weight: 600;
+    }
+
+    #modalBody .entry-left {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      color: #283071cc;
+    }
+
+    /* Subject buttons in modal */
+    .subject-btn {
+      background: linear-gradient(135deg, #5f8aff, #3d6cff);
+      border: none;
+      padding: 10px 16px;
+      color: white;
+      border-radius: 14px;
+      cursor: pointer;
+      margin: 6px 8px 0 0;
+      white-space: nowrap;
+      font-weight: 700;
+      font-size: 1rem;
+      transition: box-shadow 0.3s ease, transform 0.2s ease;
+    }
+    .subject-btn:hover {
+      box-shadow: 0 5px 20px #5177ffcc;
+      transform: scale(1.1);
+    }
+
+    .subjects-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    /* Responsive */
+    @media (max-width: 480px) {
+      .container { padding: 14px; }
+      .month-btn { min-width: 48px; padding: 8px 8px; font-size: 0.9rem; }
+      button { padding: 8px 12px; font-size: 0.9rem; }
+      #subjectsContainer .subject { font-size: 1.05rem; padding: 14px 18px; }
+      .modal-content { padding: 20px 22px 24px 22px; }
+      .data-controls { flex-direction: column; align-items: center; }
+    }
+  </style>
 </head>
 <body>
   <div class="container">
     <h2>👋 Hi, Madhu!</h2>
     <p id="topDate"></p>
 
+    <!-- Storage status indicator -->
+    <div id="storageStatus" class="storage-status"></div>
+
     <!-- CSS-based marquee -->
     <div class="marquee-wrap">
       <div class="marquee"><span>⚠️ Don't try to bunk today idiot. 😜</span></div>
+    </div>
+
+    <!-- Data export/import controls -->
+    <div class="data-controls">
+      <button class="export-btn" id="exportBtn">📤 Export Data</button>
+      <button class="import-btn" id="importBtn">📥 Import Data</button>
+      <input type="file" id="importFile" accept=".json" />
     </div>
 
     <div class="overview card overview-card">
@@ -57,6 +442,726 @@
     </div>
   </div>
 
-  <script src="script.js"></script>
+  <script>
+    // subjects (original list minus "Opthal")
+    const subjects = [
+      "Anaesthesia", "Dermatology", "ENT", "Medicine", "OBG",
+      "Ophthalmology", "Orthopedics", "Pediatrics",
+      "Psychiatry", "Radiology", "Surgery"
+    ];
+
+    // Storage configuration
+    const STORAGE_KEY = "attendanceLogs_v2";
+    const BACKUP_KEY = "attendanceLogs_backup";
+    const TEMP_KEY = "attendanceLogs_temp";
+
+    // Check if localStorage is available
+    let storageAvailable = false;
+    try {
+      localStorage.setItem('test', 'test');
+      localStorage.removeItem('test');
+      storageAvailable = true;
+    } catch(e) {
+      storageAvailable = false;
+    }
+
+    // Update storage status display
+    function updateStorageStatus() {
+      const statusEl = document.getElementById("storageStatus");
+      if (storageAvailable) {
+        statusEl.className = "storage-status storage-enabled";
+        statusEl.textContent = "✅ Data will be saved automatically";
+      } else {
+        statusEl.className = "storage-status storage-disabled";
+        statusEl.textContent = "⚠️ Data won't persist - use Export/Import buttons";
+      }
+    }
+
+    // Enhanced data loading with backup recovery
+    function loadLogs() {
+      if (!storageAvailable) {
+        return {};
+      }
+      
+      try {
+        // Try to load main data
+        let data = localStorage.getItem(STORAGE_KEY);
+        if (data) {
+          return JSON.parse(data);
+        }
+        
+        // If main data fails, try backup
+        data = localStorage.getItem(BACKUP_KEY);
+        if (data) {
+          console.log("Restored from backup storage");
+          return JSON.parse(data);
+        }
+        
+        // If both fail, return empty object
+        return {};
+      } catch (error) {
+        console.error("Error loading data:", error);
+        
+        // Try backup if main parsing failed
+        try {
+          const backupData = localStorage.getItem(BACKUP_KEY);
+          if (backupData) {
+            console.log("Main data corrupted, restored from backup");
+            return JSON.parse(backupData);
+          }
+        } catch (backupError) {
+          console.error("Backup data also corrupted:", backupError);
+        }
+        
+        return {};
+      }
+    }
+
+    // load or init logs with enhanced safety
+    let logs = loadLogs();
+    subjects.forEach(s => { if (!logs[s]) logs[s] = []; });
+
+    // DOM refs
+    const subjectsContainer = document.getElementById("subjectsContainer");
+    const monthButtons = document.querySelectorAll(".month-btn");
+    const topDateEl = document.getElementById("topDate");
+    const modal = document.getElementById("logModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalBody = document.getElementById("modalBody");
+    const modalCloseBtn = document.getElementById("modalCloseBtn");
+    const exportBtn = document.getElementById("exportBtn");
+    const importBtn = document.getElementById("importBtn");
+    const importFile = document.getElementById("importFile");
+
+    let currentMonthKey = null;
+    let lastOpenedSubject = null;
+
+    function formatDate(dateStr) {
+      if (!dateStr) return "";
+      const [y, m, d] = dateStr.split("-");
+      return `${d}-${m}-${y}`;
+    }
+
+    (function setTopDate() {
+      const now = new Date();
+      const weekday = now.toLocaleString("default", { weekday: "long" });
+      const day = now.getDate();
+      const month = now.toLocaleString("default", { month: "long" });
+      const year = now.getFullYear();
+      topDateEl.innerHTML = `${weekday}, ${day} ${month} ${year}`;
+    })();
+
+    (function buildSubjectsUI() {
+      const today = new Date().toISOString().split("T")[0];
+
+      subjects.forEach(sub => {
+        const card = document.createElement("div");
+        card.className = "subject";
+
+        const title = document.createElement("h3");
+        title.textContent = sub;
+        title.addEventListener("click", () => openSubjectModal(sub));
+        card.appendChild(title);
+
+        const attendedRow = createFlexRow("Attended:", `${sub}-attended`);
+        const missedRow = createFlexRow("Missed:", `${sub}-missed`);
+        const totalRow = createFlexRow("Total:", `${sub}-total`);
+        const scoreRow = createFlexRow("Score:", `${sub}-score`);
+        card.appendChild(attendedRow);
+        card.appendChild(missedRow);
+        card.appendChild(totalRow);
+        card.appendChild(scoreRow);
+
+        const dateInput = document.createElement("input");
+        dateInput.type = "date";
+        dateInput.id = `${sub}-date`;
+        dateInput.value = today;
+        card.appendChild(dateInput);
+
+        const attendBtn = document.createElement("button");
+        attendBtn.className = "attend-btn";
+        attendBtn.textContent = "Attended";
+        attendBtn.addEventListener("click", () => markAttendance(sub, "attended"));
+
+        const missBtn = document.createElement("button");
+        missBtn.className = "miss-btn";
+        missBtn.textContent = "Missed";
+        missBtn.addEventListener("click", () => markAttendance(sub, "missed"));
+
+        card.appendChild(attendBtn);
+        card.appendChild(missBtn);
+
+        subjectsContainer.appendChild(card);
+      });
+    })();
+
+    function createFlexRow(leftText, rightId) {
+      const row = document.createElement("div");
+      row.className = "flex";
+      const left = document.createElement("span");
+      left.textContent = leftText;
+      const right = document.createElement("span");
+      right.id = rightId;
+      right.textContent = "0";
+      row.appendChild(left);
+      row.appendChild(right);
+      return row;
+    }
+
+    // Enhanced save function with multiple backups and validation
+    function saveLogs() {
+      if (!storageAvailable) {
+        return true; // Skip saving if localStorage not available
+      }
+      
+      try {
+        // Validate data before saving
+        if (!logs || typeof logs !== 'object') {
+          console.error("Invalid logs data, not saving");
+          return false;
+        }
+        
+        // Create backup of current data before overwriting
+        const currentData = localStorage.getItem(STORAGE_KEY);
+        if (currentData) {
+          localStorage.setItem(BACKUP_KEY, currentData);
+        }
+        
+        const dataString = JSON.stringify(logs);
+        
+        // Save to temporary location first
+        localStorage.setItem(TEMP_KEY, dataString);
+        
+        // Test if temp save worked
+        const tempTest = localStorage.getItem(TEMP_KEY);
+        if (tempTest !== dataString) {
+          console.error("Temporary save failed");
+          return false;
+        }
+        
+        // If temp save successful, save to main location
+        localStorage.setItem(STORAGE_KEY, dataString);
+        
+        // Verify main save worked
+        const mainTest = localStorage.getItem(STORAGE_KEY);
+        if (mainTest !== dataString) {
+          console.error("Main save failed");
+          return false;
+        }
+        
+        // Clean up temp data
+        localStorage.removeItem(TEMP_KEY);
+        
+        console.log("Data saved successfully");
+        return true;
+        
+      } catch (error) {
+        console.error("Error saving data:", error);
+        if (storageAvailable) {
+          alert("Warning: Failed to save data. Your changes might not be preserved.");
+        }
+        return false;
+      }
+    }
+
+    // Export data functionality
+    function exportData() {
+      try {
+        const dataString = JSON.stringify(logs, null, 2);
+        const blob = new Blob([dataString], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `attendance-data-${new Date().toISOString().slice(0,10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        
+        alert("Data exported successfully!");
+      } catch (error) {
+        console.error("Export failed:", error);
+        alert("Failed to export data");
+      }
+    }
+
+    // Import data functionality
+    function importData(file) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const importedData = JSON.parse(e.target.result);
+          
+          // Validate imported data structure
+          if (typeof importedData !== 'object') {
+            throw new Error("Invalid data format");
+          }
+          
+          // Merge or replace existing data
+          const shouldReplace = confirm("Replace existing data? Click 'Cancel' to merge with existing data.");
+          
+          if (shouldReplace) {
+            logs = importedData;
+          } else {
+            // Merge data
+            Object.keys(importedData).forEach(subject => {
+              if (subjects.includes(subject)) {
+                if (!logs[subject]) logs[subject] = [];
+                
+                // Avoid duplicates by checking existing IDs
+                const existingIds = new Set(logs[subject].map(entry => entry.id));
+                const newEntries = importedData[subject].filter(entry => 
+                  entry.id && !existingIds.has(entry.id)
+                );
+                
+                logs[subject] = [...logs[subject], ...newEntries];
+              }
+            });
+          }
+          
+          // Ensure all subjects exist
+          subjects.forEach(s => { if (!logs[s]) logs[s] = []; });
+          
+          saveLogs();
+          updateUI();
+          updateMonthButtons();
+          
+          alert("Data imported successfully!");
+        } catch (error) {
+          console.error("Import failed:", error);
+          alert("Failed to import data: " + error.message);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function calcStats(logArr) {
+      const attended = logArr.filter(l => l.status === "attended").length;
+      const missed = logArr.filter(l => l.status === "missed").length;
+      const total = attended + missed;
+      const score = total > 0 ? Math.round((attended / total) * 100) : 0;
+      return { attended, missed, total, score };
+    }
+
+    // Enhanced attendance marking with validation
+    function markAttendance(subject, status) {
+      const dateInput = document.getElementById(`${subject}-date`).value;
+      if (!dateInput) {
+        alert("Please choose a date first.");
+        return;
+      }
+      
+      // Validate subject exists
+      if (!subjects.includes(subject)) {
+        console.error("Invalid subject:", subject);
+        return;
+      }
+      
+      // Validate status
+      if (!["attended", "missed"].includes(status)) {
+        console.error("Invalid status:", status);
+        return;
+      }
+      
+      const monthKey = dateInput.slice(0, 7); 
+      const id = Date.now().toString() + Math.random().toString(36).slice(2); // unique id
+      
+      const newEntry = { id, date: dateInput, status, monthKey };
+      
+      // Ensure subject array exists
+      if (!logs[subject]) {
+        logs[subject] = [];
+      }
+      
+      logs[subject].push(newEntry);
+      
+      // Save with validation
+      const saveSuccess = saveLogs();
+      if (!saveSuccess && storageAvailable) {
+        // Rollback the change if save failed
+        logs[subject].pop();
+        alert("Failed to save attendance. Please try again.");
+        return;
+      }
+      
+      updateUI();
+      updateMonthButtons();
+      
+      console.log("Attendance marked:", subject, status, dateInput);
+    }
+
+    // Enhanced remove function with validation and rollback
+    function removeAttendance(subject, id) {
+      // Validate inputs
+      if (!subject || !id) {
+        console.error("Invalid subject or id for removal");
+        return;
+      }
+      
+      if (!logs[subject]) {
+        console.error("Subject not found:", subject);
+        return;
+      }
+      
+      // Store original data for rollback
+      const originalData = [...logs[subject]];
+      const originalLength = logs[subject].length;
+      
+      // Find and remove only the specific entry with matching id
+      logs[subject] = logs[subject].filter(e => e.id !== id);
+      
+      // Check if anything was actually removed
+      if (logs[subject].length === originalLength) {
+        console.log("No entry found with ID:", id);
+        return;
+      }
+      
+      // Save with validation
+      const saveSuccess = saveLogs();
+      if (!saveSuccess && storageAvailable) {
+        // Rollback the change if save failed
+        logs[subject] = originalData;
+        alert("Failed to remove entry. Please try again.");
+        return;
+      }
+      
+      updateUI();
+      updateMonthButtons();
+      
+      console.log("Entry removed successfully:", subject, id);
+      
+      // Refresh the current modal view
+      if (currentMonthKey) {
+        // If we're in a month view, check if we're viewing a specific subject
+        const currentTitle = modalTitle.textContent;
+        if (currentTitle.includes(subject) && currentTitle.includes("-")) {
+          // We're viewing a specific subject in a month
+          showMonthSubjectDetails(subject, currentMonthKey);
+        } else {
+          // We're viewing the general month overview
+          openMonthModal(currentMonthKey.slice(5));
+        }
+      } else if (lastOpenedSubject) {
+        // We're viewing a subject's full history
+        openSubjectModal(lastOpenedSubject);
+      } else {
+        closeModal();
+      }
+    }
+
+    function updateUI() {
+      let totalAttended = 0, totalMissed = 0;
+
+      subjects.forEach(sub => {
+        const stats = calcStats(logs[sub]);
+        document.getElementById(`${sub}-attended`).textContent = stats.attended;
+        document.getElementById(`${sub}-missed`).textContent = stats.missed;
+        document.getElementById(`${sub}-total`).textContent = stats.total;
+        document.getElementById(`${sub}-score`).textContent = stats.score + "%";
+
+        totalAttended += stats.attended;
+        totalMissed += stats.missed;
+      });
+
+      const totalClasses = totalAttended + totalMissed;
+      const rate = totalClasses > 0 ? Math.round((totalAttended / totalClasses) * 100) : 0;
+
+      document.getElementById("totalAttended").textContent = totalAttended;
+      document.getElementById("totalMissed").textContent = totalMissed;
+      document.getElementById("totalClasses").textContent = totalClasses;
+      document.getElementById("attendanceRate").textContent = rate + "%";
+    }
+
+    function updateMonthButtons() {
+      const currentYear = new Date().getFullYear().toString();
+      const monthly = {};
+      subjects.forEach(sub => {
+        logs[sub].forEach(e => {
+          if (!e.monthKey || !e.monthKey.startsWith(currentYear)) return;
+          const mm = e.monthKey.slice(5, 7);
+          if (!monthly[mm]) monthly[mm] = { attended: 0, missed: 0 };
+          if (e.status === "attended") monthly[mm].attended++;
+          else monthly[mm].missed++;
+        });
+      });
+
+      monthButtons.forEach(btn => {
+        const mm = btn.getAttribute("data-month");
+        btn.classList.remove("green", "orange", "red", "empty");
+        const data = monthly[mm];
+        if (!data) {
+          btn.classList.add("empty");
+          btn.title = `No data for ${btn.textContent} ${currentYear}`;
+        } else {
+          const att = data.attended;
+          const mis = data.missed;
+          const tot = att + mis;
+          const rate = tot > 0 ? Math.round((att / tot) * 100) : 0;
+          btn.title = `${att} attended • ${mis} missed • ${rate}% (${currentYear})`;
+          if (rate >= 75) btn.classList.add("green");
+          else if (rate >= 50) btn.classList.add("orange");
+          else btn.classList.add("red");
+        }
+      });
+    }
+
+    function openSubjectModal(subject) {
+      currentMonthKey = null;
+      lastOpenedSubject = subject;
+      modalTitle.textContent = `${subject} - Attendance History`;
+      showSubjectEntries(subject);
+      modal.style.display = "block";
+    }
+
+    function showSubjectEntries(subject) {
+      const entries = (logs[subject] || []).slice().sort((a,b) => new Date(b.date) - new Date(a.date));
+      modalBody.innerHTML = "";
+      if (entries.length === 0) {
+        modalBody.textContent = "No entries yet.";
+        return;
+      }
+      entries.forEach(e => {
+        const row = document.createElement("div");
+        row.className = "entry";
+        const left = document.createElement("div");
+        left.className = "entry-left";
+        const badge = document.createElement("span");
+        badge.className = "subject-badge";
+        badge.textContent = subject;
+        const txt = document.createElement("div");
+        txt.textContent = `${formatDate(e.date)} • ${e.status}`;
+        left.appendChild(badge);
+        left.appendChild(txt);
+
+        const right = document.createElement("div");
+        const rm = document.createElement("button");
+        rm.className = "remove-btn";
+        rm.textContent = "Remove";
+        rm.addEventListener("click", () => removeAttendance(subject, e.id));
+        right.appendChild(rm);
+
+        row.appendChild(left);
+        row.appendChild(right);
+        modalBody.appendChild(row);
+      });
+    }
+
+    function openMonthModal(monthKeyShort) {
+      const year = new Date().getFullYear().toString();
+      const monthKey = `${year}-${monthKeyShort}`;
+      currentMonthKey = monthKey;
+      lastOpenedSubject = null;
+
+      const monthName = new Date(`${monthKey}-01`).toLocaleString("default", { month: "long", year: "numeric" });
+      modalTitle.textContent = `${monthName} - All Subjects`;
+
+      // Show subjects with their stats for this month
+      const monthlySubjectStats = {};
+      subjects.forEach(sub => {
+        const monthEntries = (logs[sub] || []).filter(e => 
+          (e.monthKey || e.date.slice(0, 7)) === monthKey
+        );
+        const stats = calcStats(monthEntries);
+        monthlySubjectStats[sub] = { ...stats, entries: monthEntries };
+      });
+
+      modalBody.innerHTML = "";
+
+      // Calculate overall month stats
+      let totalAtt = 0, totalMis = 0;
+      Object.values(monthlySubjectStats).forEach(stats => {
+        totalAtt += stats.attended;
+        totalMis += stats.missed;
+      });
+      const tot = totalAtt + totalMis;
+      const rate = tot > 0 ? Math.round((totalAtt / tot) * 100) : 0;
+
+      const summary = document.createElement("div");
+      summary.innerHTML = `<div class="flex"><span>Total Attended:</span><span>${totalAtt}</span></div>
+                           <div class="flex"><span>Total Missed:</span><span>${totalMis}</span></div>
+                           <div class="flex"><span>Total Classes:</span><span>${tot}</span></div>
+                           <div class="flex"><span>Attendance Rate:</span><span>${rate}%</span></div>
+                           <hr/>`;
+      modalBody.appendChild(summary);
+
+      if (tot === 0) {
+        modalBody.appendChild(document.createTextNode("No entries for this month."));
+      } else {
+        const subjectsTitle = document.createElement("h4");
+        subjectsTitle.textContent = "Click on any subject to view details:";
+        modalBody.appendChild(subjectsTitle);
+
+        const subjectsGrid = document.createElement("div");
+        subjectsGrid.className = "subjects-grid";
+
+        subjects.forEach(sub => {
+          const stats = monthlySubjectStats[sub];
+          if (stats.total > 0) {
+            const subBtn = document.createElement("button");
+            subBtn.className = "subject-btn";
+            subBtn.textContent = `${sub} (${stats.score}%)`;
+            subBtn.addEventListener("click", () => showMonthSubjectDetails(sub, monthKey));
+            subjectsGrid.appendChild(subBtn);
+          }
+        });
+
+        modalBody.appendChild(subjectsGrid);
+      }
+
+      modal.style.display = "block";
+    }
+
+    function showMonthSubjectDetails(subject, monthKey) {
+      modalTitle.textContent = `${subject} - ${new Date(monthKey + '-01').toLocaleString("default", { month: "long", year: "numeric" })}`;
+      
+      const entries = (logs[subject] || []).filter(e => 
+        (e.monthKey || e.date.slice(0, 7)) === monthKey
+      ).sort((a,b) => new Date(b.date) - new Date(a.date));
+
+      modalBody.innerHTML = "";
+
+      if (entries.length === 0) {
+        modalBody.textContent = "No entries for this subject in this month.";
+        return;
+      }
+
+      const stats = calcStats(entries);
+      const summary = document.createElement("div");
+      summary.innerHTML = `<div class="flex"><span>Attended:</span><span>${stats.attended}</span></div>
+                           <div class="flex"><span>Missed:</span><span>${stats.missed}</span></div>
+                           <div class="flex"><span>Total:</span><span>${stats.total}</span></div>
+                           <div class="flex"><span>Score:</span><span>${stats.score}%</span></div>
+                           <hr/>`;
+      modalBody.appendChild(summary);
+
+      entries.forEach(e => {
+        const row = document.createElement("div");
+        row.className = "entry";
+        const left = document.createElement("div");
+        left.className = "entry-left";
+        const badge = document.createElement("span");
+        badge.className = "subject-badge";
+        badge.textContent = subject;
+        const txt = document.createElement("div");
+        txt.textContent = `${formatDate(e.date)} • ${e.status}`;
+        left.appendChild(badge);
+        left.appendChild(txt);
+
+        const right = document.createElement("div");
+        const rm = document.createElement("button");
+        rm.className = "remove-btn";
+        rm.textContent = "Remove";
+        rm.addEventListener("click", () => removeAttendance(subject, e.id));
+        right.appendChild(rm);
+
+        row.appendChild(left);
+        row.appendChild(right);
+        modalBody.appendChild(row);
+      });
+    }
+
+    modalCloseBtn.addEventListener("click", closeModal);
+    window.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+    function closeModal() {
+      modal.style.display = "none";
+      currentMonthKey = null;
+      lastOpenedSubject = null;
+      modalBody.innerHTML = "";
+    }
+
+    monthButtons.forEach(b => {
+      b.addEventListener("click", () => {
+        const mm = b.getAttribute("data-month");
+        openMonthModal(mm);
+      });
+    });
+
+    // Auto-save functionality and periodic backups
+    function setupAutoSave() {
+      if (!storageAvailable) return;
+      
+      // Save data when page is about to be closed/refreshed
+      window.addEventListener('beforeunload', function(e) {
+        saveLogs();
+        console.log("Data saved before page unload");
+      });
+      
+      // Save data when page becomes hidden (mobile browser minimized)
+      document.addEventListener('visibilitychange', function() {
+        if (document.hidden) {
+          saveLogs();
+          console.log("Data saved on visibility change");
+        }
+      });
+      
+      // Save data when window loses focus
+      window.addEventListener('blur', function() {
+        saveLogs();
+        console.log("Data saved on window blur");
+      });
+      
+      // Periodic auto-save every 2 minutes
+      setInterval(function() {
+        saveLogs();
+        console.log("Periodic auto-save completed");
+      }, 120000); // 2 minutes
+    }
+
+    // Data integrity check on startup
+    function validateDataIntegrity() {
+      let issuesFound = false;
+      
+      subjects.forEach(subject => {
+        if (!logs[subject]) {
+          logs[subject] = [];
+          issuesFound = true;
+          console.log("Fixed missing subject array:", subject);
+        }
+        
+        // Check for entries without required fields
+        logs[subject] = logs[subject].filter(entry => {
+          if (!entry.id || !entry.date || !entry.status) {
+            console.warn("Removed corrupted entry:", entry);
+            issuesFound = true;
+            return false;
+          }
+          
+          // Add monthKey if missing
+          if (!entry.monthKey) {
+            entry.monthKey = entry.date.slice(0, 7);
+            issuesFound = true;
+            console.log("Added missing monthKey to entry:", entry);
+          }
+          
+          return true;
+        });
+      });
+      
+      if (issuesFound) {
+        saveLogs();
+        console.log("Data integrity issues fixed and saved");
+      }
+    }
+
+    // Event listeners for export/import
+    exportBtn.addEventListener('click', exportData);
+    importBtn.addEventListener('click', () => importFile.click());
+    importFile.addEventListener('change', (e) => {
+      if (e.target.files[0]) {
+        importData(e.target.files[0]);
+        e.target.value = ''; // Reset file input
+      }
+    });
+
+    // Initialize the application
+    updateStorageStatus();
+    setupAutoSave();
+    validateDataIntegrity();
+    updateUI();
+    updateMonthButtons();
+
+    console.log("Attendance Tracker initialized successfully!");
+  </script>
 </body>
 </html>
