@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>📚 Attendance Tracker</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <h2>👋 Hi, Madhu!</h2>
+    <p id="topDate"></p>
+
+    <!-- CSS-based marquee -->
+    <div class="marquee-wrap">
+      <div class="marquee"><span>⚠️ Don't try to bunk today idiot. 😜</span></div>
+    </div>
+
+    <div class="overview card overview-card">
+      <h3>📊 Monthly Overview</h3>
+      <div class="flex"><span>✅ Classes Attended:</span><span id="totalAttended">0</span></div>
+      <div class="flex"><span>❌ Classes Missed:</span><span id="totalMissed">0</span></div>
+      <div class="flex"><span>📅 Total Classes:</span><span id="totalClasses">0</span></div>
+      <div class="flex"><span>📈 Attendance Rate:</span><span id="attendanceRate">0%</span></div>
+
+      <hr />
+
+      <!-- Month buttons (Jan -> Dec) -->
+      <div id="monthButtons" class="month-buttons" aria-label="Month buttons">
+        <button class="month-btn" data-month="01" title="January">❄️ Jan</button>
+        <button class="month-btn" data-month="02" title="February">❄️ Feb</button>
+        <button class="month-btn" data-month="03" title="March">🌱 Mar</button>
+        <button class="month-btn" data-month="04" title="April">🌷 Apr</button>
+        <button class="month-btn" data-month="05" title="May">🌞 May</button>
+        <button class="month-btn" data-month="06" title="June">🌻 Jun</button>
+        <button class="month-btn" data-month="07" title="July">☀️ Jul</button>
+        <button class="month-btn" data-month="08" title="August">🌞 Aug</button>
+        <button class="month-btn" data-month="09" title="September">🍂 Sep</button>
+        <button class="month-btn" data-month="10" title="October">🎃 Oct</button>
+        <button class="month-btn" data-month="11" title="November">🍁 Nov</button>
+        <button class="month-btn" data-month="12" title="December">❄️ Dec</button>
+      </div>
+    </div>
+
+    <!-- Subjects (dynamically filled by JS, layout kept identical) -->
+    <div id="subjectsContainer"></div>
+  </div>
+
+  <!-- Modal (reused for both subject-history and month detail) -->
+  <div id="logModal" class="modal" role="dialog" aria-hidden="true">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalTitle"></h3>
+        <span class="close-btn" id="modalCloseBtn" aria-label="Close modal">&times;</span>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
